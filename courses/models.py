@@ -15,24 +15,46 @@ class User(AbstractUser):
 
 class StudentProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='student_profile')
-    education_level = models.CharField(max_length=100, null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    class EducationLevel(models.TextChoices):
+        HIGH_SCHOOL = "high_school", "High School"
+        DIPLOMA = "diploma", "Diploma"
+        BACHELORS = "bachelors", "Bachelor's"
+        MASTERS = "masters", "Master's"
+        PHD = "phd", "PhD"
+        OTHER = "other", "Other"
 
-    def __str__(self):
-        return f"Student:{self.user.username}"
+    education_level = models.CharField(
+        max_length=20,
+        choices=EducationLevel.choices,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = "student profile"
 
+
+    def __str__(self):
+        return f"Student:{self.user.username}"
+
 class InstructorProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='instructor_profile')
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         APPROVED = "approved", "Approved"
         REJECTED = "rejected", "Rejected"
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='instructor_profile')
-    degree = models.CharField(max_length=100, null=True, blank=True)
-    specialization = models.CharField(max_length=100, null=True, blank=True)
+    class Degree(models.TextChoices):
+        BACHELORS = "bachelors", "Bachelor's"
+        MASTERS = "masters", "Master's"
+        PHD = "phd", "PhD"
+
+    degree = models.CharField(
+        max_length=20,
+        choices=Degree.choices,
+        blank=True,
+    )
+    specialization = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -41,15 +63,18 @@ class InstructorProfile(models.Model):
     class Meta:
         verbose_name = "instructor profile"
 
-
 # ==========================================
 # 2. (Educational Hierarchy)
 # ==========================================
 class Track(models.Model):
     title = models.CharField(max_length=200)
-    icon = models.ImageField(upload_to='tracks/icons/', null=True, blank=True)
-    level = models.CharField(max_length=50)
-    description = models.TextField(null=True, blank=True)
+    icon = models.ImageField(upload_to='tracks/icons/',blank=True)
+    class Levels(models.TextChoices):
+        BEGINNER = "beginner", "Beginner"
+        INTERMEDIATE = "intermediate", "Intermediate"
+        ADVANCED = "advanced", "Advanced"
+    level = models.CharField(max_length=20, choices = Levels.choices, blank=True)
+    description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -60,12 +85,16 @@ class Track(models.Model):
 
 class Course(models.Model):
     title = models.CharField(max_length=200)
-    icon = models.ImageField(upload_to='courses/covers/', null=True, blank=True)
-    level = models.CharField(max_length=50)
-    description = models.TextField(null=True, blank=True)
+    icon = models.ImageField(upload_to='courses/covers/',blank=True)
+    class Levels(models.TextChoices):
+        BEGINNER = "beginner", "Beginner"
+        INTERMEDIATE = "intermediate", "Intermediate"
+        ADVANCED = "advanced", "Advanced"
+    level = models.CharField(max_length=20, choices = Levels.choices, blank=True)    
+    description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     # العلاقات
-    tracks = models.ManyToManyField(Track, related_name="courses")
+    tracks = models.ManyToManyField(Track, related_name="courses", blank=True)
     Instructors = models.ManyToManyField(InstructorProfile, related_name="courses")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -77,7 +106,7 @@ class Course(models.Model):
 
 class Module(models.Model):
     title = models.CharField(max_length=200)
-    description = models.TextField(null=True, blank=True)
+    description = models.TextField(blank=True)
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='modules')
     order = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -110,8 +139,8 @@ class Module(models.Model):
 class Lesson(models.Model):
     title = models.CharField(max_length=200)
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='lessons')
-    content = models.TextField(null=True, blank=True)
-    video_url = models.URLField(null=True, blank=True)
+    content = models.TextField(blank=True)
+    video_url = models.URLField(blank=True)
     order = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
