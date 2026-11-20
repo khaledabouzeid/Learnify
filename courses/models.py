@@ -79,7 +79,7 @@ class Module(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField(null=True, blank=True)
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='modules')
-    order = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -92,6 +92,18 @@ class Module(models.Model):
         ]
         verbose_name = "Module"
 
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            last_module = (
+                Module.objects.filter(course_id=self.course_id)
+                .order_by("-order")
+                .first()
+            )
+            self.order = last_module.order + 1 if last_module else 1
+        super().save(*args, **kwargs)
+
+
+
     def __str__(self):
         return f"{self.course.title} - {self.title}"
 
@@ -100,7 +112,7 @@ class Lesson(models.Model):
     module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='lessons')
     content = models.TextField(null=True, blank=True)
     video_url = models.URLField(null=True, blank=True)
-    order = models.PositiveIntegerField(default=1)
+    order = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -111,6 +123,19 @@ class Lesson(models.Model):
                 name="unique_lesson_order_per_module"
             )
         ]
+
+    def save(self, *args, **kwargs):
+        if self.order is None:
+            last_lesson = (
+                Lesson.objects.filter(module_id=self.module_id)
+                .order_by("-order")
+                .first()
+            )
+            self.order = last_lesson.order + 1 if last_lesson else 1
+        super().save(*args, **kwargs)
+
+
+
     def __str__(self):
         return f"{self.module.title} - {self.title}"
 
