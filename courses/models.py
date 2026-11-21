@@ -60,6 +60,10 @@ class InstructorProfile(models.Model):
     def __str__(self):
         return f"Instructor:{self.user.username}"
 
+    def is_valid_degree(self):
+        return self.degree in (self.Degree.MASTERS, self.Degree.PHD)
+
+
     class Meta:
         verbose_name = "instructor profile"
 
