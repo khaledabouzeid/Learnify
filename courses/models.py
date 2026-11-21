@@ -1,6 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import  AbstractUser
 
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+
+
+
 
 # Create your models here.
 
@@ -189,6 +194,14 @@ class Enrollment(models.Model):
                 name="unique_user_course_enrollment"
             )
         ]
+
+    def progress(self):
+        total = Lesson.objects.filter(module__course_id=self.course_id).count()
+        done = self.lesson_progress.filter(is_finished=True).count()
+        percent = round(done / total * 100) if total else 0
+        return {"total": total, "done": done, "percent": percent}
+
+    
     def __str__(self):
         return f"{self.user.username} - {self.course.title}"
 
@@ -204,6 +217,18 @@ class LessonProgress(models.Model):
         related_name="progress_records"
     )
     is_finished = models.BooleanField(default=False)
+    completed_at = models.DateTimeField(blank=True, null=True)
+
+    def clean(self):
+        if self.lesson.module.course_id != self.enrollment.course_id:
+            raise ValidationError("Lesson does not belong to the enrolled course.")
+
+    def save(self, *args, **kwargs):
+        if self.is_finished and self.completed_at is None:
+            self.completed_at = timezone.now()
+        elif not self.is_finished:
+            self.completed_at = None
+        super().save(*args, **kwargs)
 
     class Meta:
         constraints = [
