@@ -150,5 +150,10 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
 }
+from datetime import  timedelta
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=3),  # مدة صلاحية الـ access token
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),     # مدة صلاحية الـ refresh token
+}
 
 AUTH_USER_MODEL = "courses.User"
