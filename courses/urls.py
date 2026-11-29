@@ -10,7 +10,12 @@ urlpatterns = [
     path("users/<int:pk>/studentprofile/", views.StudentProfileView.as_view(), name="studentprofile-detail"),
     path("users/<int:pk>/instructorprofile/", views.InstructorProfileView.as_view(), name="instructorprofile-detail"),
     path("instructor-profile/", views.InstructorProfileCreateView.as_view(), name="instructorprofile-create"),
-        
+
+    #Tracks & Courses
+    path("tracks/", views.TrackListCreateView.as_view(), name="track-list-create"),
+    path("tracks/<int:pk>/", views.TrackDetailView.as_view(), name="track-detail"),
+    path("courses/", views.CourseListCreateView.as_view(), name="course-list-create"),
+    path("courses/<int:pk>/", views.CourseDetailView.as_view(), name="course-detail"),    
     # TODO: lessons/<int:lesson_id>/comments/ once a lesson-comments view exists
 
 ]

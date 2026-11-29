@@ -19,6 +19,12 @@ User = get_user_model()
 # ==========================================
 # 1.(User Profiles)
 # ==========================================
+class UserSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'first_name', 'last_name', 'avatar', 'bio')
+
+
 class StudentSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
@@ -26,9 +32,11 @@ class StudentSimpleSerializer(serializers.ModelSerializer):
 
 
 class InstructorSimpleSerializer(serializers.ModelSerializer):
+    user = UserSimpleSerializer
+
     class Meta:
         model = InstructorProfile
-        fields = ('id','status', 'degree', 'specialization', 'created_at' )
+        fields = ('id','user', 'status', 'degree', 'specialization', 'created_at' )
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -82,7 +90,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         
     def validate_email(self, value):
         # AbstractUser.email is not unique by default
-        if value and User.objects.filter(email__iexact=value).exist():
+        if value and User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("A user with this email already exists.")
         return value 
 
@@ -94,3 +102,60 @@ class RegisterSerializer(serializers.ModelSerializer):
             user=User.objects.create_user(password=password, **validated_data)
             StudentProfile.objects.create(user=user, education_level=education_level)
         return user
+
+
+# ==========================================
+# 2. Educational hierarchy
+# ==========================================
+class CourseSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ('id', 'title', 'icon', 'level', 'price')
+
+
+class TrackSerializer(serializers.ModelSerializer):
+    courses = CourseSimpleSerializer(read_only=True, many=True)
+    instructors = InstructorSimpleSerializer(read_only=True, many=True)
+
+    class Meta:
+        model = Track
+        fields = (
+            'id', 'title', 'icon', 'level',
+            'description', 'created_at', 'courses', 'instructors'
+        )
+        read_only_fields = ['created_at']
+
+
+class TrackSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Track
+        fields = ('id', 'title', 'icon', 'level', 'description', 'created_at')
+
+
+class ModuleSimpleSerializer(serializers.ModelSerializer):
+    """Public outline of a module: no lessons, no content."""
+    class Meta:
+        model = Module
+        fields = ("id", "title", "order")
+
+
+class CourseSerializer(serializers.ModelSerializer):
+    #read : full track info
+    tracks = TrackSimpleSerializer(read_only=True, many=True)
+    #write : list of track ids
+    track_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Track.objects.all(),
+        write_only=True,
+        source='tracks',
+        required=False
+    )
+    Instructors = InstructorProfileSerializer(many=True, read_only=True)
+    modules = ModuleSimpleSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Course
+        fields = ('id', 'title', 'icon', 'level', 'description', 
+                  'price','track_ids', 'tracks', 'Instructors', 'modules',
+                    'created_at')
+        read_only_fields = ("created_at",)

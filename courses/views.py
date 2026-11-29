@@ -1,9 +1,11 @@
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import NotFound, ValidationError
+from django.db import transaction
 
 from rest_framework.generics import (
     CreateAPIView,
     ListAPIView,
+    ListCreateAPIView,
     RetrieveUpdateDestroyAPIView,
     RetrieveUpdateAPIView
 )
@@ -15,14 +17,19 @@ from rest_framework.permissions import (
 
 from .permissions import (
     IsOwnerOrReadOnly,
-    IsProfileObjectOwnerOrReadOnly
+    IsProfileObjectOwnerOrReadOnly,
+    IsActiveInstructorOrReadOnly,
+    IsOwnerInstructor
 )
 
 from django.contrib.auth import get_user_model
 
 from .models import (
     StudentProfile,
-    InstructorProfile
+    InstructorProfile,
+    Track,
+    Course,
+    Module
 )
 User = get_user_model()
 
@@ -30,7 +37,9 @@ from .serializers import (
     RegisterSerializer,
     UserSerializer,
     StudentProfileSerializer,
-    InstructorProfileSerializer
+    InstructorProfileSerializer,
+    TrackSerializer,
+    CourseSerializer
 )
 # Create your views here.
 # ==========================================
@@ -93,3 +102,40 @@ class InstructorProfileView(RetrieveUpdateAPIView):
             raise NotFound("This user does not have an instructor profile.")
         self.check_object_permissions(self.request, profile)
         return profile
+
+
+# ==========================================
+# 2. Educational hierarchy
+# ==========================================
+class TrackListCreateView(ListCreateAPIView):
+    queryset = Track.objects.all()
+    serializer_class = TrackSerializer
+    permission_classes = [IsActiveInstructorOrReadOnly]
+
+    def perform_create(self, serializer):
+        with transaction.atomic():
+            track = serializer.save()
+            track.instructors.add(self.request.user.instructor_profile)
+
+
+class TrackDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Track.objects.all()
+    serializer_class = TrackSerializer
+    permission_classes = [IsOwnerInstructor]
+
+
+class CourseListCreateView(ListCreateAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerializer
+    permission_classes = [IsActiveInstructorOrReadOnly]
+
+    def perform_create(self, serializer):
+        with transaction.atomic():
+            course = serializer.save()
+            course.instructors.add(self.request.user.instructor_profile)
+
+
+class CourseDetailView(RetrieveUpdateAPIView):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerializer
+    permission_classes = [IsOwnerInstructor]
