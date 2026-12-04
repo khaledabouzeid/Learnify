@@ -150,12 +150,17 @@ class CourseSerializer(serializers.ModelSerializer):
         source='tracks',
         required=False
     )
-    Instructors = InstructorProfileSerializer(many=True, read_only=True)
+    instructors = InstructorProfileSerializer(many=True, read_only=True)
     modules = ModuleSimpleSerializer(many=True, read_only=True)
 
     class Meta:
         model = Course
         fields = ('id', 'title', 'icon', 'level', 'description', 
-                  'price','track_ids', 'tracks', 'Instructors', 'modules',
+                  'price','track_ids', 'tracks', 'instructors', 'modules',
                     'created_at')
         read_only_fields = ("created_at",)
+
+    def validate_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Price must be a non-negative value.")
+        return value
