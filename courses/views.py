@@ -135,7 +135,7 @@ class CourseListCreateView(ListCreateAPIView):
             course.instructors.add(self.request.user.instructor_profile)
 
 
-class CourseDetailView(RetrieveUpdateAPIView):
+class CourseDetailView(RetrieveUpdateDestroyAPIView):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [IsOwnerInstructor]
