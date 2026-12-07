@@ -164,3 +164,54 @@ class CourseSerializer(serializers.ModelSerializer):
         if value < 0:
             raise serializers.ValidationError("Price must be a non-negative value.")
         return value
+
+
+class LessonSimpleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lesson
+        fields = ('id', 'title', 'order', 'created_at')
+        read_only_fields = ("created_at",)
+
+
+class ModuleSerializer(serializers.ModelSerializer):
+    lessons = LessonSimpleSerializer(many=True, read_only=True)
+    class Meta:
+        model = Module
+        fields = ('id', 'title', 'description', 'course', 'lessons', 'order', 'created_at')
+        read_only_fields = ("created_at","course")
+
+    def validate_order(self, value):
+        if value is None:
+            return value
+        if self.instance is not None:
+            course_id = self.instance.course_id
+        else:
+            course_id = self.context["view"].kwargs["course_id"]
+        qs = Module.objects.filter(course_id=course_id, order=value)
+        if self.instance is not None:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("This order is already used in this course.")
+        return value
+
+
+class LessonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lesson
+        fields = ("id", "title", "content", "video_url", "order", "module", "created_at")
+        read_only_fields = ("module", "created_at")
+
+    def validate_order(self, value):
+        """Return a clean 400 instead of an IntegrityError (500) on duplicate order."""
+        if value is None:
+            return value
+        if self.instance is not None:
+            module_id = self.instance.module_id
+        else:
+            module_id = self.context["view"].kwargs["module_id"]
+        qs = Lesson.objects.filter(module_id=module_id, order=value)
+        if self.instance is not None:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError("This order is already used in this module.")
+        return value

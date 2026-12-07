@@ -16,15 +16,19 @@ from rest_framework.permissions import (
 )
 
 from .permissions import (
+    IsModuleInstructorOrEnrolled,
     IsOwnerOrReadOnly,
     IsProfileObjectOwnerOrReadOnly,
     IsActiveInstructorOrReadOnly,
-    IsOwnerInstructor
+    IsOwnerInstructor,
+    IsCourseInstructorOrEnrolled
+    
 )
 
 from django.contrib.auth import get_user_model
 
 from .models import (
+    Lesson,
     StudentProfile,
     InstructorProfile,
     Track,
@@ -34,12 +38,14 @@ from .models import (
 User = get_user_model()
 
 from .serializers import (
+    ModuleSerializer,
     RegisterSerializer,
     UserSerializer,
     StudentProfileSerializer,
     InstructorProfileSerializer,
     TrackSerializer,
-    CourseSerializer
+    CourseSerializer,
+    LessonSerializer
 )
 # Create your views here.
 # ==========================================
@@ -139,3 +145,39 @@ class CourseDetailView(RetrieveUpdateDestroyAPIView):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [IsOwnerInstructor]
+
+
+class ModuleListCreateView(ListCreateAPIView):
+    serializer_class = ModuleSerializer
+    permission_classes = [IsModuleInstructorOrEnrolled]
+
+    def get_queryset(self):
+        return Module.objects.filter(course_id=self.kwargs["course_id"])
+
+    def perform_create(self, serializer):
+        course = get_object_or_404(Course, pk=self.kwargs["course_id"])
+        serializer.save(course=course)
+
+
+class ModuleDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Module.objects.all()
+    serializer_class = ModuleSerializer
+    permission_classes = [IsModuleInstructorOrEnrolled]
+
+
+class LessonListCreateView(ListCreateAPIView):
+    serializer_class = LessonSerializer
+    permission_classes = [IsCourseInstructorOrEnrolled]
+
+    def get_queryset(self):
+        return Lesson.objects.filter(module_id=self.kwargs["module_id"])
+
+    def perform_create(self, serializer):
+        module = get_object_or_404(Module, pk=self.kwargs["module_id"])
+        serializer.save(module=module)
+
+
+class LessonDetailView(RetrieveUpdateDestroyAPIView):
+    queryset = Lesson.objects.select_related("module__course")
+    serializer_class = LessonSerializer
+    permission_classes = [IsCourseInstructorOrEnrolled]

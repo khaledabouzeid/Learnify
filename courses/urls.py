@@ -15,7 +15,13 @@ urlpatterns = [
     path("tracks/", views.TrackListCreateView.as_view(), name="track-list-create"),
     path("tracks/<int:pk>/", views.TrackDetailView.as_view(), name="track-detail"),
     path("courses/", views.CourseListCreateView.as_view(), name="course-list-create"),
-    path("courses/<int:pk>/", views.CourseDetailView.as_view(), name="course-detail"),    
+    path("courses/<int:pk>/", views.CourseDetailView.as_view(), name="course-detail"), 
+
+    # Modules & lessons
+    path("courses/<int:course_id>/modules/", views.ModuleListCreateView.as_view(), name="module-list-create"),
+    path("modules/<int:pk>/", views.ModuleDetailView.as_view(), name="module-detail"),
+    path("modules/<int:module_id>/lessons/", views.LessonListCreateView.as_view(), name="lesson-list-create"),
+    path("lessons/<int:pk>/", views.LessonDetailView.as_view(), name="lesson-detail"),   
     # TODO: lessons/<int:lesson_id>/comments/ once a lesson-comments view exists
 
 ]
