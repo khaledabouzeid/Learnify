@@ -112,40 +112,9 @@ class IsModuleInstructorOrEnrolled(permissions.BasePermission):
         # Detail: the real check happens in has_object_permission
         return request.user.is_authenticated
 
-    # def has_permission(self, request, view):
-    #     course = get_object_or_404(Course, pk=view.kwargs["course_id"])
-    #     if request.method in permissions.SAFE_METHODS:
-    #         return is_enrolled(request.user, course) or is_course_instructor(
-    #             request.user, course
-    #         )
-    #     return is_course_instructor(request.user, course)
-    # def has_object_permission(self, request, view, obj):
-    #     course = obj.course
-    #     if request.method in permissions.SAFE_METHODS:
-    #         return is_enrolled(request.user, course) or is_course_instructor(
-    #             request.user, course
-    #         )
-    #     return is_course_instructor(request.user, course)
+    
     def has_object_permission(self, request, view, obj):
         return self._allowed(request, obj.course)
-
-
-# class IsApprovedCourseInstructor(permissions.BasePermission):
-#     """
-#     Module detail.
-#     Read: enrolled student or course instructor. Write: course instructor.
-#     """
-
-#     def has_permission(self, request, view):
-#         return request.user.is_authenticated
-
-#     def has_object_permission(self, request, view, obj):
-#         course = obj.course
-#         if request.method in permissions.SAFE_METHODS:
-#             return is_enrolled(request.user, course) or is_course_instructor(
-#                 request.user, course
-#             )
-#         return is_course_instructor(request.user, course)
 
 
 class IsCourseInstructorOrEnrolled(permissions.BasePermission):
