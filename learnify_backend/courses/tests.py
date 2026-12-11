@@ -903,3 +903,155 @@ class CourseIsolationTests(ContentBase):
     #         f"N+1 detected: {small} queries vs {large}. "
     #         "Add .prefetch_related('lessons') to ModuleListCreateView.",
     #     )
+
+"""
+Enrollment tests (short version): enroll, complete lesson, progress, my-courses.
+
+URL names (from mvp/urls.py): course-enroll, lesson-complete,
+course-progress, my-courses.
+Assumes: paid courses answer 402 when enrolling directly.
+"""
+class EnrollmentBase(APITestCase):
+    def setUp(self):
+        self.student = make_user("student")
+        self.other = make_user("other")
+
+        # free course with one module and two lessons
+        self.course = Course.objects.create(title="Free", price=0)
+        module = Module.objects.create(course=self.course, title="M1")
+        self.lesson1 = Lesson.objects.create(module=module, title="L1")
+        self.lesson2 = Lesson.objects.create(module=module, title="L2")
+
+        # paid course (created directly: the API no longer accepts price)
+        self.paid = Course.objects.create(title="Paid", price=100)
+
+        # a lesson that belongs to a different course
+        other_module = Module.objects.create(course=self.paid, title="PM")
+        self.foreign_lesson = Lesson.objects.create(module=other_module, title="PL")
+
+        self.enroll_url = reverse("course-enroll", args=[self.course.pk])
+
+    def login(self, user):
+        self.client.force_authenticate(user=user)
+
+    def enroll(self, user=None, course=None):
+        return Enrollment.objects.create(user=user or self.student, course=course or self.course)
+
+
+# ------------------------------------------------------------------
+# Enroll
+# ------------------------------------------------------------------
+class EnrollTests(EnrollmentBase):
+    def test_anonymous_cannot_enroll(self):
+        res = self.client.post(self.enroll_url)
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_user_can_enroll_in_free_course(self):
+        self.login(self.student)
+        res = self.client.post(self.enroll_url)
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED, res.data)
+        self.assertTrue(
+            Enrollment.objects.filter(user=self.student, course=self.course).exists()
+        )
+
+    def test_enrolling_twice_does_not_duplicate(self):
+        self.login(self.student)
+        self.client.post(self.enroll_url)
+        res = self.client.post(self.enroll_url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
+        self.assertFalse(res.data["created"])
+        self.assertEqual(
+            Enrollment.objects.filter(user=self.student, course=self.course).count(), 1
+        )
+
+    def test_paid_course_cannot_be_enrolled_directly(self):
+        self.login(self.student)
+        res = self.client.post(reverse("course-enroll", args=[self.paid.pk]))
+        self.assertEqual(res.status_code, status.HTTP_402_PAYMENT_REQUIRED, res.data)
+        self.assertFalse(
+            Enrollment.objects.filter(user=self.student, course=self.paid).exists()
+        )
+
+    def test_missing_course_returns_404(self):
+        self.login(self.student)
+        res = self.client.post(reverse("course-enroll", args=[99999]))
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
+
+# ------------------------------------------------------------------
+# Complete lesson
+# ------------------------------------------------------------------
+class CompleteLessonTests(EnrollmentBase):
+    def url(self, lesson):
+        return reverse("lesson-progress", args=[lesson.pk])
+
+    def test_enrolled_student_can_complete_lesson(self):
+        self.enroll()
+        self.login(self.student)
+        res = self.client.post(self.url(self.lesson1))
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
+        self.assertTrue(res.data["is_finished"])
+        self.assertIsNotNone(res.data["completed_at"])
+
+    def test_completing_twice_keeps_one_record(self):
+        self.enroll()
+        self.login(self.student)
+        self.client.post(self.url(self.lesson1))
+        self.client.post(self.url(self.lesson1))
+        self.assertEqual(LessonProgress.objects.count(), 1)
+
+    def test_not_enrolled_user_gets_404(self):
+        self.login(self.other)
+        res = self.client.post(self.url(self.lesson1))
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(LessonProgress.objects.count(), 0)
+
+    def test_lesson_of_unenrolled_course_returns_404(self):
+        self.enroll()
+        self.login(self.student)
+        # URL says course = free course, but the lesson belongs to the paid one
+        res = self.client.post(self.url(self.foreign_lesson))
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(LessonProgress.objects.count(), 0)
+
+    def test_anonymous_cannot_complete(self):
+        res = self.client.post(self.url(self.lesson1))
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+# ------------------------------------------------------------------
+# Progress + my courses
+# ------------------------------------------------------------------
+class ProgressTests(EnrollmentBase):
+    def test_progress_after_completing_one_of_two_lessons(self):
+        self.enroll()
+        self.login(self.student)
+        self.client.post(reverse("lesson-progress", args=[self.lesson1.pk]))
+        res = self.client.get(reverse("course-progress", args=[self.course.pk]))
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
+        self.assertEqual(res.data, {"total": 2, "done": 1, "percent": 50})
+
+    def test_progress_starts_at_zero(self):
+        self.enroll()
+        self.login(self.student)
+        res = self.client.get(reverse("course-progress", args=[self.course.pk]))
+        self.assertEqual(res.data["percent"], 0)
+
+    def test_progress_for_not_enrolled_user_returns_404(self):
+        self.login(self.other)
+        res = self.client.get(reverse("course-progress", args=[self.course.pk]))
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_my_courses_lists_only_my_enrollments(self):
+        self.enroll(user=self.student)
+        self.enroll(user=self.other)
+        self.login(self.student)
+        res = self.client.get(reverse("my-courses"))
+        self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
+        self.assertEqual(len(res.data), 1)
+        self.assertEqual(res.data[0]["course"]["id"], self.course.pk)
+        self.assertIn("progress", res.data[0])
+
+    def test_my_courses_requires_login(self):
+        res = self.client.get(reverse("my-courses"))
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
