@@ -1,6 +1,11 @@
+from urllib import request
+
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import NotFound, ValidationError
 from django.db import transaction
+from rest_framework import status
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from rest_framework.generics import (
     CreateAPIView,
@@ -33,11 +38,14 @@ from .models import (
     InstructorProfile,
     Track,
     Course,
-    Module
+    Module,
+    Enrollment,
+    LessonProgress
 )
 User = get_user_model()
 
 from .serializers import (
+    EnrollmentSerializer,
     ModuleSerializer,
     RegisterSerializer,
     UserSerializer,
@@ -45,7 +53,8 @@ from .serializers import (
     InstructorProfileSerializer,
     TrackSerializer,
     CourseSerializer,
-    LessonSerializer
+    LessonSerializer,
+    LessonProgressSerializer
 )
 # Create your views here.
 # ==========================================
@@ -181,3 +190,64 @@ class LessonDetailView(RetrieveUpdateDestroyAPIView):
     queryset = Lesson.objects.select_related("module__course")
     serializer_class = LessonSerializer
     permission_classes = [IsCourseInstructorOrEnrolled]
+
+
+# ==========================================
+#3. Enrollment & Progress
+# ==========================================
+class EnrollView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, course_id):
+        course = get_object_or_404(Course, pk=course_id)
+
+        # Payments are deferred: only free courses can be enrolled directly.
+        if not course.is_free:
+            return Response(
+                {"detail": "This course requires payment."},
+                status=status.HTTP_402_PAYMENT_REQUIRED,
+            )
+
+        _, created = Enrollment.objects.get_or_create(
+            user=request.user, course=course
+        )
+        return Response(
+            {"enrolled": True, "created": created},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    
+class CourseProgressView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, course_id):
+        enrollment = get_object_or_404(
+            Enrollment, user=request.user, course_id=course_id
+        )
+        return Response(enrollment.progress())
+
+
+class CompleteLessonView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, lesson_id):
+        lesson = get_object_or_404(Lesson.objects.select_related("module"), pk=lesson_id)
+        enrollment = get_object_or_404(
+        Enrollment, user=request.user, course_id=lesson.module.course_id
+        )
+        progress, _ = LessonProgress.objects.get_or_create(
+            enrollment=enrollment, lesson=lesson
+        )
+        progress.is_finished = True
+        progress.save()
+        return Response(LessonProgressSerializer(progress).data)
+
+
+class MyCoursesView(ListAPIView):
+    serializer_class = EnrollmentSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Enrollment.objects.filter(user=self.request.user).select_related(
+            "course"
+        )

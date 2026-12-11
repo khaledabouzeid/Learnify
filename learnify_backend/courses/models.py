@@ -110,7 +110,10 @@ class Course(models.Model):
 
     def __str__(self):
         return self.title
-
+    
+    @property
+    def is_free(self):
+        return self.price == 0
     class Meta:
         verbose_name = "course"
 

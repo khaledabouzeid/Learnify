@@ -215,3 +215,26 @@ class LessonSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError("This order is already used in this module.")
         return value
+
+
+# ==========================================
+#3. Enrollment & Progress
+# ==========================================
+class EnrollmentSerializer(serializers.ModelSerializer):
+    course = CourseSimpleSerializer(read_only=True)
+    progress = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Enrollment
+        fields = ("id", "course", "enrolled_at", "progress")
+        read_only_fields = fields
+
+    def get_progress(self, obj):
+        return obj.progress()
+
+
+class LessonProgressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LessonProgress
+        fields = ("id", "lesson", "is_finished", "completed_at")
+        read_only_fields = fields
