@@ -1,4 +1,4 @@
-from urllib import request
+# from urllib import request
 
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import NotFound, ValidationError
@@ -54,7 +54,8 @@ from .serializers import (
     TrackSerializer,
     CourseSerializer,
     LessonSerializer,
-    LessonProgressSerializer
+    LessonProgressSerializer,
+    UserSimpleSerializer
 )
 # Create your views here.
 # ==========================================
@@ -68,14 +69,20 @@ class RegisterView(CreateAPIView):
 
 class UserListView(ListAPIView):
     # choose a propper permission class
+    permission_classes = [IsAuthenticated]
     queryset = User.objects.all()
-    serializer_class = UserSerializer
+    serializer_class = UserSimpleSerializer
 
 
 class UserDetailView(RetrieveUpdateDestroyAPIView):
     permission_classes = [IsOwnerOrReadOnly]
     queryset = User.objects.all()
-    serializer_class = UserSerializer
+     
+    def get_serializer_class(self):
+        is_owner = self.request.user.pk == self.kwargs.get("pk")
+        if is_owner:
+            return UserSerializer
+        return UserSimpleSerializer
 
 
 class StudentProfileView(RetrieveUpdateAPIView):
@@ -83,7 +90,7 @@ class StudentProfileView(RetrieveUpdateAPIView):
     serializer_class = StudentProfileSerializer
 
     def get_object(self):
-        user =get_object_or_404(User, pk=self.request.kwargs["pk"])
+        user =get_object_or_404(User, pk=self.kwargs["pk"])
         try:
             profile = user.student_profile
         except StudentProfile.DoesNotExist:

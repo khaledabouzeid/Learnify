@@ -32,7 +32,7 @@ class StudentSimpleSerializer(serializers.ModelSerializer):
 
 
 class InstructorSimpleSerializer(serializers.ModelSerializer):
-    user = UserSimpleSerializer
+    user = UserSimpleSerializer()
 
     class Meta:
         model = InstructorProfile
@@ -56,7 +56,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
         fields = ('id', 'user', 'education_level', 'created_at')
-        read_only_fields = ('created_at')
+        read_only_fields = ('created_at',)
 
 
 class InstructorProfileSerializer(serializers.ModelSerializer):

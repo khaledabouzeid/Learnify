@@ -65,7 +65,7 @@ class StudentProfileTestCase(TestCase):
     profile = InstructorProfile.objects.get(user=self.user1)
     self.assertEqual(profile.user,self.user1)
     self.assertEqual(profile.specialization,"Computer Science")
-    self.assertEqual(InstructorProfile.is_valid_degree(InstructorProfile), False)
+    self.assertEqual(profile.is_valid_degree(), False)
 
 class Test_Catalog(APITestCase):
   """setting up profiles and Catalog"""
@@ -224,7 +224,8 @@ class TrackDetailTests(CatalogBase):
     self.assertTrue(Track.objects.filter(pk=self.track.pk).exists())
 
   def test_missing_track_returns_404(self):
-    res = self.client.get(f"tracks/99999/")
+    url = reverse("track-detail", args=[99999])
+    res = self.client.get(url)
     self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
 
 
