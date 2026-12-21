@@ -1,4 +1,3 @@
-# from urllib import request
 
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import NotFound, ValidationError
@@ -57,7 +56,6 @@ from .serializers import (
     LessonProgressSerializer,
     UserSimpleSerializer
 )
-# Create your views here.
 # ==========================================
 # 1. User Profiles
 # ==========================================

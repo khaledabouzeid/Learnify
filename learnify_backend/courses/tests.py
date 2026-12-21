@@ -2,7 +2,6 @@ from django.test import TestCase
 from .models import *
 from django.http import JsonResponse
 
-# Create your tests here.
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from .models import StudentProfile
@@ -401,19 +400,6 @@ BAD = status.HTTP_400_BAD_REQUEST
 UNAUTH = status.HTTP_401_UNAUTHORIZED
 FORBIDDEN = status.HTTP_403_FORBIDDEN
 NOT_FOUND = status.HTTP_404_NOT_FOUND
-
-
-# ------------------------------------------------------------------
-# Helpers (skip these if you already have equivalents)
-# ------------------------------------------------------------------
-# def make_user(username):
-#     return User.objects.create_user(username=username, password="Pass12345!")
-
-
-# def make_instructor(username, profile_status=InstructorProfile.Status.APPROVED):
-#     user = make_user(username)
-#     InstructorProfile.objects.create(user=user, status=profile_status)
-#     return user
 
 
 class ContentBase(APITestCase):

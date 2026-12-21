@@ -7,8 +7,6 @@ from django.utils import timezone
 
 
 
-# Create your models here.
-
 
 # ==========================================
 # 1.(User Profiles)
