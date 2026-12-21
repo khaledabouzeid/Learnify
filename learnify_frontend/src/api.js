@@ -1,0 +1,60 @@
+// عنوان السيرفر من ملف .env
+const API_URL = import.meta.env.VITE_API_URL;
+
+// حفظ التوكنات في المتصفح
+export function saveTokens({ access, refresh }) {
+  localStorage.setItem("access", access);
+  localStorage.setItem("refresh", refresh);
+}
+
+export function clearTokens() {
+  localStorage.removeItem("access");
+  localStorage.removeItem("refresh");
+}
+
+// عند انتهاء صلاحية access (30 دقيقة) نطلب واحدًا جديدًا بواسطة refresh
+async function refreshAccess() {
+  const refresh = localStorage.getItem("refresh");
+  if (!refresh) return false;
+
+  const res = await fetch(`${API_URL}/api/token/refresh/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh }),
+  });
+  if (!res.ok) return false;
+
+  const data = await res.json();
+  localStorage.setItem("access", data.access);
+  return true;
+}
+
+// الدالة التي نستخدمها لكل الطلبات
+// auth: false تعني لا ترسل التوكن (للتسجيل وتسجيل الدخول)
+export async function api(path, { method = "GET", body, auth = true } = {}) {
+  async function send() {
+    const headers = {};
+    if (body) headers["Content-Type"] = "application/json";
+    const token = localStorage.getItem("access");
+    if (auth && token) headers.Authorization = `Bearer ${token}`;
+
+    return fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  let res = await send();
+
+  // إن انتهى التوكن: جدّده ثم أعد المحاولة مرة واحدة
+  if (res.status === 401 && auth && (await refreshAccess())) {
+    res = await send();
+  }
+
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+
+  // عند الخطأ نرمي كائنًا فيه رقم الحالة ورسالة السيرفر
+  if (!res.ok) throw { status: res.status, data };
+  return data;
+}

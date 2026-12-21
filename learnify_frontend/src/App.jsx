@@ -1,0 +1,40 @@
+import { Routes, Route, Link } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+
+export default function App() {
+  const { username, logout } = useAuth();
+
+  return (
+    <>
+      {/* الشريط العلوي */}
+      <nav className="navbar">
+        <Link to="/" className="brand">Learnify</Link>
+        <div>
+          {username ? (
+            <>
+              <span>أهلًا {username}</span>
+              <button onClick={logout}>خروج</button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">دخول</Link>
+              <Link to="/register">حساب جديد</Link>
+            </>
+          )}
+        </div>
+      </nav>
+
+      {/* كل رابط يعرض صفحة */}
+      <main className="container">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
