@@ -14,7 +14,7 @@ export default function App() {
     <>
       {/* الشريط العلوي */}
       <nav className="navbar">
-        <Link to="/" className="brand">Learnify</Link>
+        <Link to="/" className="brand">مسار</Link>
         <div>
           {username ? (
             <>
