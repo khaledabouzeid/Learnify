@@ -150,7 +150,7 @@ class CourseSerializer(serializers.ModelSerializer):
         source='tracks',
         required=False
     )
-    instructors = InstructorProfileSerializer(many=True, read_only=True)
+    instructors = InstructorSimpleSerializer(many=True, read_only=True)
     modules = ModuleSimpleSerializer(many=True, read_only=True)
 
     class Meta:
