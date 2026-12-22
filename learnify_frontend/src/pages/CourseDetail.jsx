@@ -12,6 +12,7 @@ export default function CourseDetail() {
   const [modules, setModules] = useState([]); // الوحدات مع دروسها (للمسجّلين فقط)
   const [enrolled, setEnrolled] = useState(false);
   const [progress, setProgress] = useState(null);
+  const [done, setDone] = useState([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [refresh, setRefresh] = useState(0); // نزيده لإعادة تحميل الصفحة
@@ -30,10 +31,11 @@ export default function CourseDetail() {
           setEnrolled(isEnrolled);
 
           // المسجّلون فقط يستطيعون رؤية الدروس والتقدم
-          if (isEnrolled) {
-            setModules(await api(`/api/courses/${id}/modules/`));
-            setProgress(await api(`/api/courses/${id}/progress/`));
-          }
+        if (isEnrolled) {
+          setModules(await api(`/api/courses/${id}/modules/`));
+          setProgress(await api(`/api/courses/${id}/progress/`));
+          setDone(await api(`/api/courses/${id}/completed-lessons/`));
+        }
         }
       } catch (err) {
         setMessage(err.status === 404 ? "الكورس غير موجود" : "تعذر تحميل الكورس");
@@ -114,6 +116,7 @@ export default function CourseDetail() {
             <ul>
               {m.lessons.map((lesson) => (
                 <li key={lesson.id}>
+                  {done.includes(lesson.id) && "✓ "}
                   <Link to={`/lessons/${lesson.id}`}>{lesson.title}</Link>
                 </li>
               ))}

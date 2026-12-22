@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CourseDetail from "./pages/CourseDetail";
+import LessonPage from "./pages/LessonPage";
 
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/courses/:id" element={<CourseDetail />} />
+          <Route path="/lessons/:id" element={<LessonPage />} />
         </Routes>
       </main>
     </>
