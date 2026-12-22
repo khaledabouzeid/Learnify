@@ -3,6 +3,8 @@ import { useAuth } from "./AuthContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import CourseDetail from "./pages/CourseDetail";
+
 
 export default function App() {
   const { username, logout } = useAuth();
@@ -33,6 +35,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/courses/:id" element={<CourseDetail />} />
         </Routes>
       </main>
     </>
