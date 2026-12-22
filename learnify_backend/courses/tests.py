@@ -1042,3 +1042,19 @@ class ProgressTests(EnrollmentBase):
     def test_my_courses_requires_login(self):
         res = self.client.get(reverse("my-courses"))
         self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_completed_lessons_lists_finished_ids(self):
+        self.enroll()
+        self.login(self.student)
+        self.client.post(reverse("lesson-progress", args=[self.lesson1.pk]))
+        res = self.client.get(reverse("course-completed-lessons", args=[self.course.pk]))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data, [self.lesson1.pk])
+
+    def test_lesson_state_before_and_after_finishing(self):
+        self.enroll()
+        self.login(self.student)
+        url = reverse("lesson-progress", args=[self.lesson1.pk])
+        self.assertFalse(self.client.get(url).data["is_finished"])
+        self.client.post(url)
+        self.assertTrue(self.client.get(url).data["is_finished"])

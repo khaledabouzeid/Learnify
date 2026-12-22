@@ -235,10 +235,21 @@ class CourseProgressView(APIView):
 class CompleteLessonView(APIView):
     permission_classes = [IsAuthenticated]
 
+    def get(self, request, lesson_id):
+        """Check if the user has completed the lesson."""
+        lesson = get_object_or_404(Lesson.objects.select_related("module"), pk=lesson_id)
+        enrollment = get_object_or_404(
+            Enrollment, user=request.user, course_id=lesson.module.course_id
+        )
+        finished = LessonProgress.objects.filter(
+            enrollment=enrollment, lesson=lesson, is_finished=True
+        ).exists()
+        return Response({"is_finished": finished})
+
     def post(self, request, lesson_id):
         lesson = get_object_or_404(Lesson.objects.select_related("module"), pk=lesson_id)
         enrollment = get_object_or_404(
-        Enrollment, user=request.user, course_id=lesson.module.course_id
+            Enrollment, user=request.user, course_id=lesson.module.course_id
         )
         progress, _ = LessonProgress.objects.get_or_create(
             enrollment=enrollment, lesson=lesson
@@ -248,6 +259,20 @@ class CompleteLessonView(APIView):
         return Response(LessonProgressSerializer(progress).data)
 
 
+class CompletedLessonsView(APIView):
+    """Get the IDs of lessons completed by the user in a specific course"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, course_id):
+        enrollment = get_object_or_404(
+            Enrollment, user=request.user, course_id=course_id
+        )
+        ids = enrollment.lesson_progress.filter(is_finished=True).values_list(
+            "lesson_id", flat=True
+        )
+        return Response(list(ids))
+
+    
 class MyCoursesView(ListAPIView):
     serializer_class = EnrollmentSerializer
     permission_classes = [IsAuthenticated]

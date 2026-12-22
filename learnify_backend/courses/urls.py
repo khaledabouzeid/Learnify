@@ -26,6 +26,7 @@ urlpatterns = [
     # Enrollment & progress
     path("courses/<int:course_id>/enroll/", views.EnrollView.as_view(), name="course-enroll"),
     path("courses/<int:course_id>/progress/", views.CourseProgressView.as_view(), name="course-progress"),
+    path("courses/<int:course_id>/completed-lessons/", views.CompletedLessonsView.as_view(), name="course-completed-lessons"),
     path("lessons/<int:lesson_id>/progress/", views.CompleteLessonView.as_view(), name="lesson-progress"),
     path("my-courses/", views.MyCoursesView.as_view(), name="my-courses"),
     # TODO: lessons/<int:lesson_id>/comments/ once a lesson-comments view exists
