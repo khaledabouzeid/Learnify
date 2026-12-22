@@ -34,8 +34,12 @@ export default function CourseDetail() {
         if (isEnrolled) {
           setModules(await api(`/api/courses/${id}/modules/`));
           setProgress(await api(`/api/courses/${id}/progress/`));
-          setDone(await api(`/api/courses/${id}/completed-lessons/`));
-        }
+          try {
+              setDone(await api(`/api/courses/${id}/completed-lessons/`));
+            } catch {
+              setDone([]); // لو فشل فقط لا تظهر العلامات، ولا نعرض خطأ للمستخدم
+            }
+          }
         }
       } catch (err) {
         setMessage(err.status === 404 ? "الكورس غير موجود" : "تعذر تحميل الكورس");

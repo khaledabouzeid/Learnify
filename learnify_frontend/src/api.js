@@ -48,10 +48,17 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
   let res = await send();
 
   // إن انتهى التوكن: جدّده ثم أعد المحاولة مرة واحدة
-  if (res.status === 401 && auth && (await refreshAccess())) {
-    res = await send();
+    // إن انتهى التوكن: جدّده ثم أعد المحاولة مرة واحدة
+  if (res.status === 401 && auth) {
+    if (await refreshAccess()) {
+      res = await send();
+    } else if (localStorage.getItem("access")) {
+      // التجديد فشل: بيانات الدخول المحفوظة لم تعد صالحة، فنمسحها ونعيد المستخدم للدخول
+      clearTokens();
+      localStorage.removeItem("username");
+      window.location.href = "/login";
+    }
   }
-
   const data = res.status === 204 ? null : await res.json().catch(() => null);
 
   // عند الخطأ نرمي كائنًا فيه رقم الحالة ورسالة السيرفر
