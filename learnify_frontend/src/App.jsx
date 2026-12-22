@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CourseDetail from "./pages/CourseDetail";
 import LessonPage from "./pages/LessonPage";
+import MyCourses from "./pages/MyCourses";
 
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
         <div>
           {username ? (
             <>
+              <Link to="/my-courses">كورساتي</Link>
               <span>أهلًا {username}</span>
               <button onClick={logout}>خروج</button>
             </>
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/courses/:id" element={<CourseDetail />} />
           <Route path="/lessons/:id" element={<LessonPage />} />
+          <Route path="/my-courses" element={<MyCourses />} />
         </Routes>
       </main>
     </>
