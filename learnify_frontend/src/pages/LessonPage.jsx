@@ -49,8 +49,7 @@ export default function LessonPage() {
 
   return (
     <div className="course-page">
-      <button onClick={() => navigate(-1)}>← رجوع</button>
-
+      <button className="back" onClick={() => navigate(-1)}>→ رجوع</button>
       <h1>{lesson.title}</h1>
 
       {/* رابط الفيديو إن وُجد */}

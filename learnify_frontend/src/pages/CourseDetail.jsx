@@ -72,6 +72,9 @@ export default function CourseDetail() {
   if (!course) return <p className="error">{message}</p>;
 
   const isFree = Number(course.price) === 0;
+    // كل الدروس بالترتيب، وأول درس لم يُنهَ بعد
+  const allLessons = modules.flatMap((m) => m.lessons);
+  const nextLesson = allLessons.find((l) => !done.includes(l.id));
 
   return (
     <div className="course-page">
@@ -102,6 +105,16 @@ export default function CourseDetail() {
             <div className="bar">
               <div className="bar-fill" style={{ width: `${progress.percent}%` }} />
             </div>
+
+            {/* زر المتابعة من آخر نقطة */}
+            {nextLesson && (
+              <Link to={`/lessons/${nextLesson.id}`} className="primary">
+                {done.length === 0 ? "ابدأ الكورس" : "تابع من حيث توقفت"}
+              </Link>
+            )}
+            {!nextLesson && allLessons.length > 0 && (
+              <p className="done">✓ أنهيت كل دروس الكورس</p>
+            )}
           </div>
         )
       ) : (
@@ -114,16 +127,20 @@ export default function CourseDetail() {
 
       {enrolled ? (
         // المسجّل: وحدات ودروس قابلة للفتح
-        modules.map((m) => (
+          modules.map((m) => (
           <div key={m.id} className="module">
             <h3>{m.title}</h3>
-            <ul>
-              {m.lessons.map((lesson) => (
-                <li key={lesson.id}>
-                  {done.includes(lesson.id) && "✓ "}
-                  <Link to={`/lessons/${lesson.id}`}>{lesson.title}</Link>
-                </li>
-              ))}
+            <ul className="path">
+              {m.lessons.map((lesson) => {
+                const isDone = done.includes(lesson.id);
+                const isNext = nextLesson && lesson.id === nextLesson.id;
+                return (
+                  <li key={lesson.id} className={isDone ? "done" : isNext ? "next" : ""}>
+                    <Link to={`/lessons/${lesson.id}`}>{lesson.title}</Link>
+                    {isNext && <span className="badge">التالي</span>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))

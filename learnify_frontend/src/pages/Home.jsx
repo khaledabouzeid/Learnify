@@ -72,7 +72,7 @@ export default function Home() {
             {course.icon ? (
               <img src={course.icon} alt={course.title} />
             ) : (
-              <div className="card-placeholder">📚</div>
+              <div className="card-placeholder">{course.title.charAt(0)}</div>
             )}
             <h3>{course.title}</h3>
             <p>{LEVELS[course.level] || ""}</p>

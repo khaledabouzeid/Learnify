@@ -53,7 +53,7 @@ export default function MyCourses() {
             {e.course.icon ? (
               <img src={e.course.icon} alt={e.course.title} />
             ) : (
-              <div className="card-placeholder">📚</div>
+              <div className="card-placeholder">{e.course.title.charAt(0)}</div>
             )}
             <h3>{e.course.title}</h3>
 
