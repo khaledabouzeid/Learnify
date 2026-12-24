@@ -62,6 +62,11 @@ export async function api(path, { method = "GET", body, auth = true } = {}) {
   const data = res.status === 204 ? null : await res.json().catch(() => null);
 
   // عند الخطأ نرمي كائنًا فيه رقم الحالة ورسالة السيرفر
+    // عند الخطأ نرمي كائنًا فيه رقم الحالة ورسالة السيرفر
   if (!res.ok) throw { status: res.status, data };
+
+  // الرد الناجح يجب أن يكون JSON، وإلا فالعنوان خاطئ غالبًا (مثل VITE_API_URL غير مضبوط)
+  if (res.status !== 204 && data === null) throw { status: res.status, data: null };
+
   return data;
 }
