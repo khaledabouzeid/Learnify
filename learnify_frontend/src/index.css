@@ -258,3 +258,29 @@ button { font: inherit; cursor: pointer; }
   * { transition: none !important; }
   .skeleton { animation: none; }
 }
+
+/* ===== حقول النماذج ===== */
+.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+.field-error { color: var(--danger); font-size: 0.9rem; font-weight: 400; }
+.hint { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+
+/* ===== شريط البحث والفلترة ===== */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.toolbar input, .toolbar select {
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.toolbar input { flex: 1 1 200px; }
+.toolbar input:focus, .toolbar select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 107, 107, 0.25);
+}
+
+/* ===== الفيديو داخل الدرس ===== */
+.video { aspect-ratio: 16 / 9; margin: 16px 0; }
+.video iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }

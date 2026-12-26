@@ -3,18 +3,21 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
 
-// ترجمة قيم المستوى القادمة من السيرفر
 const LEVELS = { beginner: "مبتدئ", intermediate: "متوسط", advanced: "متقدم" };
 
 export default function Home() {
   const { username } = useAuth();
   const [tracks, setTracks] = useState([]);
   const [courses, setCourses] = useState([]);
-  const [selectedTrack, setSelectedTrack] = useState(null); // null = الكل
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // عند فتح الصفحة: نجلب التراكات والكورسات معًا
+  // الفلاتر
+  const [selectedTrack, setSelectedTrack] = useState(null); // null = الكل
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState("");
+  const [price, setPrice] = useState(""); // "" أو "free" أو "paid"
+
   useEffect(() => {
     async function load() {
       try {
@@ -33,7 +36,13 @@ export default function Home() {
     load();
   }, []);
 
-  // أثناء التحميل: بطاقات رمادية بدل نص "جاري التحميل"
+  function clearFilters() {
+    setSelectedTrack(null);
+    setQuery("");
+    setLevel("");
+    setPrice("");
+  }
+
   if (loading) {
     return (
       <div className="grid">
@@ -44,7 +53,6 @@ export default function Home() {
     );
   }
 
-  // عند الخطأ: رسالة مع زر إعادة المحاولة
   if (error) {
     return (
       <div className="empty">
@@ -56,14 +64,19 @@ export default function Home() {
     );
   }
 
-  // الكورسات التي سنعرضها: الكل، أو التابعة للمسار المختار
-  const visibleCourses = selectedTrack
-    ? courses.filter((c) => c.tracks.some((t) => t.id === selectedTrack))
-    : courses;
+  // نمرّ على كل كورس ونسأل: هل يطابق كل الفلاتر؟
+  const text = query.trim().toLowerCase();
+  const visibleCourses = courses.filter((c) => {
+    if (selectedTrack && !c.tracks.some((t) => t.id === selectedTrack)) return false;
+    if (level && c.level !== level) return false;
+    if (price === "free" && Number(c.price) !== 0) return false;
+    if (price === "paid" && Number(c.price) === 0) return false;
+    if (text && !`${c.title} ${c.description}`.toLowerCase().includes(text)) return false;
+    return true;
+  });
 
   return (
     <div>
-      {/* مقدمة تظهر للزائر غير المسجّل فقط */}
       {!username && (
         <section className="hero">
           <div>
@@ -74,8 +87,6 @@ export default function Home() {
             <Link to="/register" className="primary">أنشئ حسابًا مجانيًا</Link>
             <a href="#courses" className="hero-link">تصفّح الكورسات</a>
           </div>
-
-          {/* الخطوات الثلاث بنفس شكل مسار الدروس */}
           <ol className="path">
             <li className="next"><strong>اختر مسارًا</strong> يناسب هدفك</li>
             <li><strong>سجّل</strong> في كورس</li>
@@ -87,7 +98,28 @@ export default function Home() {
       <section id="courses">
         {username ? <h1>الكورسات</h1> : <h2>الكورسات</h2>}
 
-        {/* أزرار المسارات للتصفية */}
+        {/* البحث والفلاتر */}
+        <div className="toolbar">
+          <input
+            type="search"
+            placeholder="ابحث عن كورس..."
+            aria-label="بحث عن كورس"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <select value={level} onChange={(e) => setLevel(e.target.value)} aria-label="المستوى">
+            <option value="">كل المستويات</option>
+            <option value="beginner">مبتدئ</option>
+            <option value="intermediate">متوسط</option>
+            <option value="advanced">متقدم</option>
+          </select>
+          <select value={price} onChange={(e) => setPrice(e.target.value)} aria-label="السعر">
+            <option value="">مجاني ومدفوع</option>
+            <option value="free">مجاني</option>
+            <option value="paid">مدفوع</option>
+          </select>
+        </div>
+
         {tracks.length > 0 && (
           <div className="filters">
             <button
@@ -108,23 +140,21 @@ export default function Home() {
           </div>
         )}
 
-        {/* حالة الفراغ: نشرح ماذا يفعل المستخدم */}
         {visibleCourses.length === 0 && (
           <div className="empty">
-            {selectedTrack ? (
+            {courses.length === 0 ? (
+              <p>لم تُضَف كورسات بعد. عد قريبًا.</p>
+            ) : (
               <>
-                <p>لا توجد كورسات في هذا المسار بعد.</p>
-                <button className="primary" onClick={() => setSelectedTrack(null)}>
-                  اعرض كل الكورسات
+                <p>لا توجد كورسات تطابق بحثك.</p>
+                <button className="primary" onClick={clearFilters}>
+                  إزالة الفلاتر
                 </button>
               </>
-            ) : (
-              <p>لم تُضَف كورسات بعد. عد قريبًا.</p>
             )}
           </div>
         )}
 
-        {/* بطاقات الكورسات */}
         <div className="grid">
           {visibleCourses.map((course) => (
             <Link key={course.id} to={`/courses/${course.id}`} className="card">
