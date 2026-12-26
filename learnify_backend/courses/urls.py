@@ -6,6 +6,7 @@ urlpatterns = [
     # Auth & users
     path("register/", views.RegisterView.as_view(), name="register"),
     path("users/", views.UserListView.as_view(), name="user-list"),
+    path("users/me/", views.MeView.as_view(), name="user-me"),
     path("users/<int:pk>/", views.UserDetailView.as_view(), name="user-detail"),
     path("users/<int:pk>/studentprofile/", views.StudentProfileView.as_view(), name="studentprofile-detail"),
     path("users/<int:pk>/instructorprofile/", views.InstructorProfileView.as_view(), name="instructorprofile-detail"),

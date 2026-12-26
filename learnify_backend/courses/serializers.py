@@ -48,6 +48,20 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('id', 'username', 'email','first_name', 'last_name', 'avatar', 
                   'bio', 'phone_number', 'student_profile', 'instructor_profile')
+        
+    def validate_email(self, value):
+        qs = User.objects.filter(email__iexact=value)
+        if self.instance is not None:
+            qs = qs.exclude(pk=self.instance.pk)
+        if value and qs.exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value
+
+    # def validate_avatar(self, value):
+    #     # حد أقصى 2 ميجابايت للصورة الشخصية
+    #     if value and value.size > 2 * 1024 * 1024:
+    #         raise serializers.ValidationError("Image size must be 2MB or less.")
+    #     return value
 
 
 class StudentProfileSerializer(serializers.ModelSerializer):

@@ -1058,3 +1058,77 @@ class ProgressTests(EnrollmentBase):
         self.assertFalse(self.client.get(url).data["is_finished"])
         self.client.post(url)
         self.assertTrue(self.client.get(url).data["is_finished"])
+
+# ------------------------------------------------------------------
+# الملف الشخصي وطلب المدرّس
+# ------------------------------------------------------------------
+class ProfileTests(APITestCase):
+    def setUp(self):
+        self.user = make_user("me_user")
+        other = make_user("someone")
+        other.email = "taken@example.com"
+        other.save()
+        self.me_url = reverse("user-me")
+        self.request_url = reverse("instructorprofile-create")
+
+    def test_anonymous_cannot_read_me(self):
+        res = self.client.get(self.me_url)
+        self.assertEqual(res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_me_returns_own_data(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.get(self.me_url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["id"], self.user.pk)
+
+    def test_patch_updates_own_profile(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.patch(
+            self.me_url, {"first_name": "Ali", "bio": "Hello"}, format="json"
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Ali")
+
+    def test_cannot_take_another_users_email(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.patch(
+            self.me_url, {"email": "taken@example.com"}, format="json"
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", res.data)
+
+    def test_keeping_own_email_is_allowed(self):
+        self.user.email = "mine@example.com"
+        self.user.save()
+        self.client.force_authenticate(user=self.user)
+        res = self.client.patch(
+            self.me_url, {"email": "mine@example.com"}, format="json"
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_instructor_request_starts_pending(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.post(
+            self.request_url,
+            {"degree": "masters", "specialization": "Math"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data["status"], "pending")
+
+    def test_status_in_request_is_ignored(self):
+        self.client.force_authenticate(user=self.user)
+        res = self.client.post(
+            self.request_url,
+            {"degree": "phd", "specialization": "X", "status": "approved"},
+            format="json",
+        )
+        self.assertEqual(res.data["status"], "pending")
+
+    def test_second_request_returns_400(self):
+        self.client.force_authenticate(user=self.user)
+        data = {"degree": "masters", "specialization": "Math"}
+        self.client.post(self.request_url, data, format="json")
+        res = self.client.post(self.request_url, data, format="json")
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)

@@ -82,7 +82,15 @@ class UserDetailView(RetrieveUpdateDestroyAPIView):
             return UserSerializer
         return UserSimpleSerializer
 
+class MeView(RetrieveUpdateAPIView):
+    """بيانات المستخدم الحالي: قراءة وتعديل"""
+    permission_classes = [IsAuthenticated]
+    serializer_class = UserSerializer
 
+    def get_object(self):
+        return self.request.user
+
+    
 class StudentProfileView(RetrieveUpdateAPIView):
     permission_classes = [IsProfileObjectOwnerOrReadOnly]
     serializer_class = StudentProfileSerializer
