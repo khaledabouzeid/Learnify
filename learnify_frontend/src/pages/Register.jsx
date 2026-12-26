@@ -2,18 +2,8 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import Field from "../Field";
 
-// حقل واحد: عنوانه ثم خانة الإدخال ثم رسالة الخطأ الخاصة به
-// (معرَّف خارج Register حتى لا يُعاد إنشاؤه عند كل كتابة)
-function Field({ label, error, children }) {
-  return (
-    <label>
-      {label}
-      {children}
-      {error && <span className="field-error">{error.join(" ")}</span>}
-    </label>
-  );
-}
 
 export default function Register() {
   const { login } = useAuth();

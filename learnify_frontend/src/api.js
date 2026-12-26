@@ -32,16 +32,19 @@ async function refreshAccess() {
 // الدالة التي نستخدمها لكل الطلبات
 // auth: false تعني لا ترسل التوكن (للتسجيل وتسجيل الدخول)
 export async function api(path, { method = "GET", body, auth = true } = {}) {
+    // FormData (رفع ملف) يرسله المتصفح كما هو، والباقي نحوله إلى JSON
+  const isForm = body instanceof FormData;
+
   async function send() {
     const headers = {};
-    if (body) headers["Content-Type"] = "application/json";
+    if (body && !isForm) headers["Content-Type"] = "application/json";
     const token = localStorage.getItem("access");
     if (auth && token) headers.Authorization = `Bearer ${token}`;
 
     return fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: !body ? undefined : isForm ? body : JSON.stringify(body),
     });
   }
 

@@ -7,6 +7,7 @@ import Register from "./pages/Register";
 import CourseDetail from "./pages/CourseDetail";
 import LessonPage from "./pages/LessonPage";
 import MyCourses from "./pages/MyCourses";
+import Profile from "./pages/Profile";
 
 export default function App() {
   const { username, logout } = useAuth();
@@ -38,6 +39,7 @@ export default function App() {
           {username ? (
             <>
               <Link to="/my-courses">كورساتي</Link>
+              <Link to="/profile">حسابي</Link>
               <span>أهلًا {username}</span>
               <button onClick={logout}>خروج</button>
             </>
@@ -72,6 +74,7 @@ export default function App() {
               </div>
             }
           />
+          <Route path="/profile" element={<Profile />} />
         </Routes>
       </main>
     </>

@@ -284,3 +284,38 @@ button { font: inherit; cursor: pointer; }
 /* ===== الفيديو داخل الدرس ===== */
 .video { aspect-ratio: 16 / 9; margin: 16px 0; }
 .video iframe { width: 100%; height: 100%; border: 0; border-radius: 8px; }
+
+/* ===== الملف الشخصي ===== */
+.profile { display: grid; gap: 24px; max-width: 520px; margin: 0 auto; }
+.profile .form { max-width: none; margin: 0; }
+.avatar-row { display: flex; align-items: center; gap: 16px; }
+.avatar-row label { flex: 1; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tint);
+  color: var(--primary);
+  font-family: "Noto Kufi Arabic", sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.success { color: var(--primary); font-weight: 600; margin: 0; }
+.status { margin: 0; padding: 10px 12px; background: var(--tint); border-radius: 8px; }
+.form p { margin: 0; }
+
+.form textarea {
+  padding: 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  resize: vertical;
+}
+.form textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(14, 107, 107, 0.25);
+}
