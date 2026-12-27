@@ -8,9 +8,16 @@ import CourseDetail from "./pages/CourseDetail";
 import LessonPage from "./pages/LessonPage";
 import MyCourses from "./pages/MyCourses";
 import Profile from "./pages/Profile";
+import InstructorGate from "./pages/InstructorGate";
+import Teach from "./pages/Teach";
+import CourseForm from "./pages/CourseForm";
+import CourseManage from "./pages/CourseManage";
+import LessonForm from "./pages/LessonForm";
 
 export default function App() {
   const { username, logout } = useAuth();
+    // يغلّف صفحة المدرّس بالتحقق من الصلاحية
+  const teach = (render) => <InstructorGate>{render}</InstructorGate>;
 
   // الوضع الحالي: نبدأ من القيمة التي وضعها سكربت index.html
   const [theme, setTheme] = useState(document.documentElement.getAttribute("data-theme") || "light");
@@ -39,6 +46,7 @@ export default function App() {
           {username ? (
             <>
               <Link to="/my-courses">كورساتي</Link>
+              <Link to="/teach">التدريس</Link>
               <Link to="/profile">حسابي</Link>
               <span>أهلًا {username}</span>
               <button onClick={logout}>خروج</button>
@@ -64,6 +72,12 @@ export default function App() {
           <Route path="/courses/:id" element={<CourseDetail />} />
           <Route path="/lessons/:id" element={<LessonPage />} />
           <Route path="/my-courses" element={<MyCourses />} />
+                    <Route path="/teach" element={teach((profile) => <Teach profile={profile} />)} />
+          <Route path="/teach/courses/new" element={teach(() => <CourseForm />)} />
+          <Route path="/teach/courses/:id" element={teach(() => <CourseManage />)} />
+          <Route path="/teach/courses/:id/edit" element={teach(() => <CourseForm />)} />
+          <Route path="/teach/modules/:moduleId/lessons/new" element={teach(() => <LessonForm />)} />
+          <Route path="/teach/lessons/:id/edit" element={teach(() => <LessonForm />)} />
           {/* أي رابط غير معروف */}
           <Route
             path="*"

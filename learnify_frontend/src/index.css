@@ -319,3 +319,55 @@ button { font: inherit; cursor: pointer; }
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(14, 107, 107, 0.25);
 }
+
+/* ===== لوحة المدرّس ===== */
+.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; }
+.row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.small {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.small:hover { opacity: 0.85; }
+.small.ghost { background: transparent; color: var(--primary); }
+.small.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+
+.module-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.module-box .hint { margin: 4px 0 0; }
+.lesson-list { list-style: none; padding: 0; margin: 12px 0; }
+.lesson-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.inline-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.inline-form input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.form.wide { max-width: 640px; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.checks label { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+.checks input { padding: 0; width: 18px; height: 18px; }
+.icon-preview { width: 120px; height: 80px; object-fit: cover; border-radius: 6px; }
+
+.danger-zone { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
