@@ -179,6 +179,12 @@ class CourseSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Price must be a non-negative value.")
         return value
 
+    def validate_icon(self, value):
+        # حد أقصى 2 ميجابايت لصورة الكورس
+        if value and value.size > 2 * 1024 * 1024:
+            raise serializers.ValidationError("Image size must be 2MB or less.")
+        return value
+
 
 class LessonSimpleSerializer(serializers.ModelSerializer):
     class Meta:
